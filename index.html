@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎸 Guitar Tone Transformer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48cae4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #b8c6db;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+            color: #48cae4;
+            font-size: 1.4rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #48cae4, #4ecdc4);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #06ffa5, #00d4aa);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .waveform-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .waveform-placeholder {
+            color: #7c7c7c;
+            font-size: 1.1rem;
+        }
+
+        .audio-info {
+            background: rgba(72, 202, 228, 0.1);
+            border: 1px solid rgba(72, 202, 228, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .parameter-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .parameter {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .parameter label {
+            font-size: 0.9rem;
+            color: #b8c6db;
+            font-weight: 500;
+        }
+
+        .parameter input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+        }
+
+        .parameter input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .parameter input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .parameter .value-display {
+            font-size: 0.8rem;
+            color: #48cae4;
+            text-align: center;
+        }
+
+        .processing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .processing-content {
+            text-align: center;
+            color: white;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #48cae4;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .status-success {
+            background: rgba(6, 255, 165, 0.2);
+            border: 1px solid #06ffa5;
+            color: #06ffa5;
+        }
+
+        .status-error {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .download-section {
+            text-align: center;
+            padding: 20px;
+            background: rgba(6, 255, 165, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(6, 255, 165, 0.3);
+            display: none;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #48cae4, #06ffa5);
+            border-radius: 4px;
+            width: 0;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #b8c6db;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .parameter-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎸 Guitar Tone Transformer</h1>
+        <p class="subtitle">Convert your acoustic guitar recordings to electric guitar sound using advanced DSP</p>
+
+        <!-- Upload Section -->
+        <div class="section">
+            <h2>📁 Upload Audio File</h2>
+            <div class="controls">
+                <div class="file-input-wrapper">
+                    <button class="btn-primary">Choose Audio File</button>
+                    <input type="file" id="audioFile" accept="audio/*">
+                </div>
+                <button id="clearBtn" class="btn-secondary" style="display: none;">Clear File</button>
+            </div>
+
+            <div class="waveform-container" id="originalWaveform">
+                <div class="waveform-placeholder">Select an audio file to get started</div>
+            </div>
+
+            <div class="audio-info" id="audioInfo">
+                <h4>📊 Audio Information</h4>
+                <p><strong>File:</strong> <span id="fileName">-</span></p>
+                <p><strong>Duration:</strong> <span id="fileDuration">-</span></p>
+                <p><strong>Sample Rate:</strong> <span id="fileSampleRate">-</span></p>
+                <p><strong>Channels:</strong> <span id="fileChannels">-</span></p>
+            </div>
+        </div>
+
+        <!-- Processing Parameters -->
+        <div class="section">
+            <h2>🎛️ Electric Guitar Parameters</h2>
+            <div class="parameter-controls">
+                <div class="parameter">
+                    <label for="gainControl">Drive/Gain</label>
+                    <input type="range" id="gainControl" min="1" max="8" value="3.5" step="0.1">
+                    <div class="value-display" id="gainValue">3.5</div>
+                </div>
+                <div class="parameter">
+                    <label for="trebleControl">Treble Boost</label>
+                    <input type="range" id="trebleControl" min="0" max="10" value="5" step="0.1">
+                    <div class="value-display" id="trebleValue">5.0</div>
+                </div>
+                <div class="parameter">
+                    <label for="presenceControl">Presence</label>
+                    <input type="range" id="presenceControl" min="0" max="10" value="6" step="0.1">
+                    <div class="value-display" id="presenceValue">6.0</div>
+                </div>
+                <div class="parameter">
+                    <label for="compressionControl">Compression</label>
+                    <input type="range" id="compressionControl" min="0" max="10" value="4" step="0.1">
+                    <div class="value-display" id="compressionValue">4.0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Processing Section -->
+        <div class="section">
+            <h2>⚡ Transform Audio</h2>
+            <div class="controls">
+                <button id="processBtn" class="btn-success" disabled>🎸 Transform to Electric Guitar</button>
+            </div>
+            
+            <div class="status-message" id="statusMessage"></div>
+
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-text" id="progressText">Processing audio...</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="waveform-container" id="processedWaveform" style="display: none;">
+                <div class="waveform-placeholder">🎸 Processed electric guitar audio</div>
+            </div>
+        </div>
+
+        <!-- Download Section -->
+        <div class="download-section" id="downloadSection">
+            <h3>🎉 Your Electric Guitar Sound is Ready!</h3>
+            <p>Your acoustic guitar has been transformed into electric guitar tone</p>
+            <button id="downloadBtn" class="btn-primary" style="margin-top: 15px;">📥 Download Electric Guitar Audio</button>
+        </div>
+    </div>
+
+    <!-- Processing Overlay -->
+    <div class="processing-overlay" id="processingOverlay">
+        <div class="processing-content">
+            <div class="spinner"></div>
+            <h3>Processing your audio...</h3>
+            <p>Applying advanced DSP techniques for electric guitar transformation</p>
+        </div>
+    </div>
+
+    <script>
+        class GuitarConverterApp {
+            constructor() {
+                this.currentFileId = null;
+                this.isProcessing = false;
+                
+                this.bindEvents();
+                this.updateParameterDisplays();
+            }
+
+            bindEvents() {
+                // File upload
+                document.getElementById('audioFile').addEventListener('change', (e) => this.handleFileUpload(e));
+                document.getElementById('clearBtn').addEventListener('click', () => this.clearFile());
+
+                // Processing
+                document.getElementById('processBtn').addEventListener('click', () => this.processAudio());
+
+                // Parameter controls
+                ['gain', 'treble', 'presence', 'compression'].forEach(param => {
+                    const control = document.getElementById(param + 'Control');
+                    const display = document.getElementById(param + 'Value');
+                    control.addEventListener('input', (e) => {
+                        display.textContent = parseFloat(e.target.value).toFixed(1);
+                    });
+                });
+
+                // Download
+                document.getElementById('downloadBtn').addEventListener('click', () => this.downloadProcessedAudio());
+            }
+
+            updateParameterDisplays() {
+                ['gain', 'treble', 'presence', 'compression'].forEach(param => {
+                    const control = document.getElementById(param + 'Control');
+                    const display = document.getElementById(param + 'Value');
+                    display.textContent = parseFloat(control.value).toFixed(1);
+                });
+            }
+
+            async handleFileUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                this.showStatus('Uploading file...', 'info');
+
+                const formData = new FormData();
+                formData.append('audio', file);
+
+                try {
+                    const response = await fetch('/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.currentFileId = result.file_id;
+                        this.displayAudioInfo(result);
+                        this.showWaveform('original');
+                        document.getElementById('processBtn').disabled = false;
+                        document.getElementById('clearBtn').style.display = 'inline-block';
+                        this.showStatus('✅ File uploaded successfully! Ready to process.', 'success');
+                    } else {
+                        throw new Error(result.error);
+                    }
+
+                } catch (error) {
+                    console.error('Upload error:', error);
+                    this.showStatus(`❌ Upload failed: ${error.message}`, 'error');
+                }
+            }
+
+            displayAudioInfo(info) {
+                document.getElementById('fileName').textContent = info.filename;
+                document.getElementById('fileDuration').textContent = `${info.duration.toFixed(2)} seconds`;
+                document.getElementById('fileSampleRate').textContent = `${info.sample_rate} Hz`;
+                document.getElementById('fileChannels').textContent = info.channels;
+                document.getElementById('audioInfo').style.display = 'block';
+            }
+
+            showWaveform(type) {
+                const container = document.getElementById(type + 'Waveform');
+                const placeholder = container.querySelector('.waveform-placeholder');
+                
+                if (type === 'original') {
+                    placeholder.innerHTML = '🎵 Original acoustic guitar audio loaded';
+                    placeholder.style.color = '#48cae4';
+                } else {
+                    placeholder.innerHTML = '🎸 Electric guitar transformation complete';
+                    placeholder.style.color = '#06ffa5';
+                }
+            }
+
+            async processAudio() {
+                if (!this.currentFileId || this.isProcessing) return;
+
+                this.isProcessing = true;
+                document.getElementById('processBtn').disabled = true;
+                document.getElementById('progressContainer').style.display = 'block';
+                document.getElementById('processingOverlay').style.display = 'flex';
+
+                // Get parameter values
+                const params = {
+                    gain: parseFloat(document.getElementById('gainControl').value),
+                    treble: parseFloat(document.getElementById('trebleControl').value),
+                    presence: parseFloat(document.getElementById('presenceControl').value),
+                    compression: parseFloat(document.getElementById('compressionControl').value)
+                };
+
+                try {
+                    const response = await fetch('/process', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            file_id: this.currentFileId,
+                            params: params
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        // Show processed waveform
+                        document.getElementById('processedWaveform').style.display = 'block';
+                        this.showWaveform('processed');
+                        document.getElementById('downloadSection').style.display = 'block';
+                        
+                        this.showStatus('🎸 Electric guitar transformation complete!', 'success');
+                        
+                        // Scroll to download section
+                        document.getElementById('downloadSection').scrollIntoView({ 
+                            behavior: 'smooth' 
+                        });
+                    } else {
+                        throw new Error(result.error);
+                    }
+
+                } catch (error) {
+                    console.error('Processing error:', error);
+                    this.showStatus(`❌ Processing failed: ${error.message}`, 'error');
+                    document.getElementById('processBtn').disabled = false;
+                } finally {
+                    this.isProcessing = false;
+                    document.getElementById('progressContainer').style.display = 'none';
+                    document.getElementById('processingOverlay').style.display = 'none';
+                }
+            }
+
+            async downloadProcessedAudio() {
+                if (!this.currentFileId) return;
+
+                try {
+                    this.showStatus('Preparing download...', 'info');
+                    
+                    const response = await fetch(`/download/${this.currentFileId}`);
+                    
+                    if (!response.ok) {
+                        throw new Error('Download failed');
+                    }
+
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = `electric_guitar_${new Date().getTime()}.wav`;
+                    
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    this.showStatus('📥 File downloaded successfully!', 'success');
+
+                } catch (error) {
+                    console.error('Download error:', error);
+                    this.showStatus(`❌ Download failed: ${error.message}`, 'error');
+                }
+            }
+
+            clearFile() {
+                // Clean up on server
+                if (this.currentFileId) {
+                    fetch('/cleanup', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            file_id: this.currentFileId
+                        })
+                    });
+                }
+
+                // Reset UI
+                this.currentFileId = null;
+                document.getElementById('audioFile').value = '';
+                document.getElementById('audioInfo').style.display = 'none';
+                document.getElementById('processedWaveform').style.display = 'none';
+                document.getElementById('downloadSection').style.display = 'none';
+                document.getElementById('processBtn').disabled = true;
+                document.getElementById('clearBtn').style.display = 'none';
+                
+                // Reset waveforms
+                document.getElementById('originalWaveform').innerHTML = 
+                    '<div class="waveform-placeholder">Select an audio file to get started</div>';
+                
+                this.hideStatus();
+                this.showStatus('File cleared. Ready for new upload.', 'info');
+            }
+
+            showStatus(message, type) {
+                const statusEl = document.getElementById('statusMessage');
+                statusEl.textContent = message;
+                statusEl.className = 'status-message status-' + type;
+                statusEl.style.display = 'block';
+                
+                // Auto-hide info messages after 3 seconds
+                if (type === 'info') {
+                    setTimeout(() => {
+                        statusEl.style.display = 'none';
+                    }, 3000);
+                }
+            }
+
+            hideStatus() {
+                document.getElementById('statusMessage').style.display = 'none';
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new GuitarConverterApp();
+        });
+    </script>
+</body>
+</html>

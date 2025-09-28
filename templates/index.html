@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎸 Guitar Tone Transformer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <h1>🎸 Guitar Tone Transformer</h1>
+            <p>Transform your acoustic guitar into electric guitar sound</p>
+        </header>
+
+         Input Section 
+        <section class="input-section">
+            <h2>📁 Audio Input</h2>
+            <div class="input-controls">
+                <div class="upload-area">
+                    <input type="file" id="audioFile" accept="audio/*" hidden>
+                    <button id="uploadBtn" class="btn btn-primary">📁 Upload File</button>
+                </div>
+                <div class="record-area">
+                    <button id="recordBtn" class="btn btn-secondary">🎤 Record Audio</button>
+                    <button id="stopBtn" class="btn btn-danger" disabled>⏹️ Stop</button>
+                </div>
+            </div>
+            
+            <div class="audio-info" id="audioInfo" style="display: none;">
+                <p><strong>File:</strong> <span id="fileName">-</span></p>
+                <p><strong>Duration:</strong> <span id="fileDuration">-</span></p>
+            </div>
+        </section>
+
+         Controls Section 
+        <section class="controls-section">
+            <h2>🎛️ Guitar Tone Controls</h2>
+            <div class="parameter-grid">
+                <div class="parameter">
+                    <label>Drive</label>
+                    <input type="range" id="gainControl" min="1" max="8" value="3.5" step="0.1">
+                    <span id="gainValue">3.5</span>
+                </div>
+                <div class="parameter">
+                    <label>Treble</label>
+                    <input type="range" id="trebleControl" min="0" max="10" value="5" step="0.1">
+                    <span id="trebleValue">5.0</span>
+                </div>
+                <div class="parameter">
+                    <label>Presence</label>
+                    <input type="range" id="presenceControl" min="0" max="10" value="6" step="0.1">
+                    <span id="presenceValue">6.0</span>
+                </div>
+                <div class="parameter">
+                    <label>Compression</label>
+                    <input type="range" id="compressionControl" min="0" max="10" value="4" step="0.1">
+                    <span id="compressionValue">4.0</span>
+                </div>
+            </div>
+        </section>
+
+         Process Section 
+        <section class="process-section">
+            <button id="processBtn" class="btn btn-success" disabled>⚡ Transform to Electric</button>
+            <div class="status" id="status"></div>
+        </section>
+
+         Preview Section 
+        <section class="preview-section" id="previewSection" style="display: none;">
+            <h2>🎧 Preview & Download</h2>
+            <div class="audio-player">
+                <audio id="previewPlayer" controls></audio>
+            </div>
+            <div class="preview-controls">
+                <button id="downloadBtn" class="btn btn-primary">💾 Save Audio</button>
+                <button id="rejectBtn" class="btn btn-secondary">❌ Reject</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Processing audio...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+</body>
+</html>
